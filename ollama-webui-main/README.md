@@ -1,156 +1,180 @@
-# Ollama WebUI
+# Ollama WebUI — Asistente de chat local (Actividad 5)
 
-Ollama WebUI is a minimalist, easy-to-use web interface built with **FastAPI** and **Vue.js**, designed to interact with local AI models via [Ollama](https://ollama.com/).
+Interfaz web mínima en **Vue 3 + Vite** que conversa con un modelo de IA ejecutado **localmente** mediante [Ollama](https://ollama.com/). El proyecto deriva del repositorio original y adapta el chat al diseño existente.
 
-<img width="1604" height="913" alt="image" src="https://github.com/user-attachments/assets/811ea400-1ae5-49c7-88c4-cbed69ead53e" />
+---
 
-## Features
-- Simple, responsive web interface.
-- **System prompts** (custom instructions) to define AI behavior.
-- FastAPI backend + Vue.js frontend.
-- Seamless integration with local Ollama models.
-- Docker support for quick deployment.
+## 1. Proyecto base elegido y enlace al repositorio original
 
-## Installation
+- **Proyecto base:** *Ollama WebUI* (interfaz FastAPI + Vue para modelos locales de Ollama).
+- **Repositorio original:** https://github.com/wilmerm/ollama-webui
+- **Repositorio de esta actividad:** https://github.com/Airton20/Roca_Airton_Activiadad5
 
-### 1. Clone the repository
-```bash
-git clone https://github.com/wilmerm/ollama-webui.git
-cd ollama-webui
-````
+Sobre la base original se integró un componente de chat con historial, estados de carga/error y un diseño en blanco y negro, manteniendo la estructura de carpetas (`backend/`, `frontend/vue-app/`).
 
-### 2. Backend setup
+---
+
+## 2. Modelo de Ollama utilizado
+
+- **Nombre y versión:** `qwen2.5-coder:1.5b`
+- **Comando para descargarlo:**
 
 ```bash
-pip install -r requirements.txt
+ollama pull qwen2.5-coder:1.5b
 ```
 
-### 3. Frontend setup
+- **Verificación de que está instalado:**
+
+```bash
+ollama list
+```
+
+El modelo se configura en `frontend/vue-app/.env` mediante `VITE_OLLAMA_MODEL` y también aparece como valor por defecto en `ChatAsistente.vue`.
+
+---
+
+## 3. Instrucciones de ejecución
+
+### Paso 1 — Iniciar Ollama
+
+Instala Ollama desde https://ollama.com/download y ejecútalo:
+
+```bash
+ollama serve
+```
+
+En Windows también puede iniciarse desde la aplicación de Ollama. Comprueba que responde:
+
+```bash
+curl http://localhost:11434/api/tags
+```
+
+Descarga el modelo (si aún no está):
+
+```bash
+ollama pull qwen2.5-coder:1.5b
+```
+
+### Paso 2 — Configurar el frontend
+
+Crea/ajusta `frontend/vue-app/.env`:
+
+```env
+VITE_OLLAMA_URL=http://localhost:8080
+VITE_OLLAMA_MODEL=qwen2.5-coder:1.5b
+```
+
+> `VITE_OLLAMA_URL` apunta al mismo origen de Vite; el proxy de `vite.config.js` redirige `/api/chat` a `http://127.0.0.1:11434/api/chat`. El valor anterior del proyecto era `http://172.25.4.240:8080` (IP de red).
+
+### Paso 3 — Ejecutar el proyecto Vue
 
 ```bash
 cd frontend/vue-app
 npm install
-npm run build
+npm run dev
 ```
 
-### 4. Start the application
+Abre en el navegador:
+
+```text
+http://localhost:8080
+```
+
+### Opcional — backend FastAPI
+
+El flujo principal usa el proxy de Vite y no necesita el backend. Si se quiere levantar la app completa:
 
 ```bash
-./start.sh
+pip install -r requirements.txt
+npm run build     # dentro de frontend/vue-app
+uvicorn backend.main:app --host 0.0.0.0 --port 7000
 ```
 
-## Running with Docker
-
-```bash
-docker compose build
-docker compose up -d
-```
-
-## Environment Variables (`.env`)
-
-```env
-# Required:
-DEFAULT_MODEL=llama3.1:latest     # See more models: https://ollama.com/library/
-OLLAMA_BASE_URL=http://127.0.0.1:11434
-
-# Optional:
-DEFAULT_TIMEOUT=30                # Increase if model is heavy or system resources are limited.
-DEFAULT_TEMPERATURE=0.5           # Controls creativity of AI responses.
-GUNICORN_WORKERS=1                # Number of Gunicorn workers.
-VITE_SERVER_BASE_URL=http://127.0.0.1:7000  # Only set if backend runs on a different URL/port.
-```
-
-## Ollama Configuration
-
-To allow the backend inside Docker to connect to Ollama, edit the Ollama systemd service file:
-
-```sh
-sudo systemctl edit ollama.service
-```
-
-and add:
-
-```ini
-[Service]
-Environment="OLLAMA_HOST=0.0.0.0"
-```
-
-```sh
-sudo systemctl daemon-reload
-sudo systemctl restart ollama
-```
-
-## Installing Ollama
-
-Download from the official website:
-➡️ [https://ollama.com/download](https://ollama.com/download)
-
-Or install via shell:
-
-```bash
-curl -fsSL https://ollama.com/install.sh | sh
-```
-
-## Useful Ollama Commands
-
-**Download a model:**
-
-```bash
-ollama pull llama3.1:latest
-```
-
-**Run a model:**
-
-```bash
-ollama run llama3.1:latest
-```
-
-> **Note:** You don’t need to run the model manually when using Ollama WebUI. The app will automatically start the model specified in `.env` if it’s not already running.
+Luego abre `http://localhost:7000`.
 
 ---
 
-## System Prompts (Custom Instructions)
+## 4. Descripción de la integración
 
-Ollama WebUI supports **system prompts** to customize AI behavior. Click the **"⚙️ Instrucciones del Sistema"** section above the chat to:
+### Cómo se realizó la llamada a la API de Ollama
 
-- Define custom AI personality and behavior
-- Set context that persists throughout the conversation  
-- Use preset examples or create your own instructions
-- Enable/disable as needed during conversations
+El componente realiza un `fetch` `POST` a `${VITE_OLLAMA_URL}/api/chat` con este cuerpo:
 
-**Example system prompts:**
-- `"You are an IT security expert. Always answer from a cybersecurity perspective."`
-- `"Always respond in Spanish and help me learn the language."`
-- `"You are a helpful assistant who answers concisely and clearly."`
+```json
+{
+  "model": "qwen2.5-coder:1.5b",
+  "messages": [
+    { "role": "system", "content": "..." },
+    { "role": "user", "content": "..." }
+  ],
+  "stream": false
+}
+```
 
-For detailed documentation, see [docs/SYSTEM_PROMPTS.md](docs/SYSTEM_PROMPTS.md).
+La respuesta se lee desde `data.message.content`. Se envía **todo el historial** de la sesión en cada petición para conservar el contexto, y se antepone un *system prompt* que define la identidad exacta del asistente: `ollama qwen2.5-coder:1.5b`.
+
+El proxy configurado en `vite.config.js` redirige `/api/chat` hacia Ollama en el puerto `11434` y elimina las cabeceras `Origin` y `Referer` para evitar el rechazo por CORS.
+
+### Componentes creados / modificados
+
+| Archivo | Cambio |
+| --- | --- |
+| `frontend/vue-app/src/components/ChatAsistente.vue` | **Creado.** Chat completo: historial, envío, estados y estilos. |
+| `frontend/vue-app/src/App.vue` | **Modificado.** Ahora renderiza `<ChatAsistente />` como vista principal. |
+| `frontend/vue-app/src/assets/main.css` | **Modificado.** Tokens de diseño y temas claro/oscuro. |
+| `frontend/vue-app/vite.config.js` | **Modificado.** Servidor en `0.0.0.0:8080` y proxy `/api/chat` → Ollama. Se quitó el arranque automático del backend FastAPI. |
+| `frontend/vue-app/.env` | **Modificado.** `VITE_OLLAMA_URL` y `VITE_OLLAMA_MODEL`. |
+
+### Estados manejados
+
+- `messages`: historial de la sesión (usuario/asistente).
+- `prompt`: borrador del texto a enviar.
+- `isSending`: bloquea el input y el botón mientras espera la respuesta.
+- `errorMessage`: banner visible con el mensaje de error.
+- `currentThemeIndex`: tema activo, persistido en `localStorage`.
+
+Se controlan estos casos:
+
+- **Indicador “escribiendo”** con tres puntos animados mientras Ollama responde.
+- **HTTP 404**: mensaje específico de modelo no encontrado (sugiere `ollama list`).
+- **Otros errores HTTP**: se muestra el código y el detalle devuelto por Ollama.
+- **Fallo de red**: mensaje para verificar que Ollama esté en ejecución (`ollama serve`).
+- **Respuesta inválida o vacía**: mensaje de formato inválido.
+- **`finally`**: garantiza que la interfaz nunca quede bloqueada tras un error.
+- **Scroll automático** al último mensaje y **botón “Limpiar conversación”** que reinicia historial y errores.
 
 ---
 
-## Contributing
+## 5. Modificaciones visuales
 
-Contributions are welcome!
+Para integrar el chat al diseño existente se aplicaron estos cambios:
 
-1. Fork the repository.
-2. Create a new branch (`git checkout -b feature/your-feature`).
-3. Commit your changes (`git commit -m 'Add feature'`).
-4. Push to your fork (`git push origin feature/your-feature`).
-5. Open a Pull Request.
+- `App.vue` pasó a mostrar directamente el componente `ChatAsistente` (no hay Router ni Pinia).
+- Se reutilizaron las tipografías **Manrope** e **IBM Plex Mono** y el sistema de variables CSS del proyecto base.
+- La paleta se simplificó a **blanco y negro**: tema **Claro** y **Oscuro**, con un botón en la cabecera que alterna entre ambos y guarda la preferencia en `localStorage`.
+- Se crearon **burbujas diferenciadas** para usuario y asistente, con avatares `Tú` / `IA` y esquinas redondeadas.
+- Se añadió un **chip con el modelo** (`qwen2.5-coder:1.5b`) en la cabecera, junto al título “Asistente Ollama” y el subtítulo “Conversación local con tu modelo instalado”.
+- Se incorporaron el **indicador de escritura**, el **banner de error**, el **estado vacío** y el diseño **responsive** para móvil y escritorio.
+- Se mantuvieron detalles de accesibilidad: `:focus-visible`, contraste suficiente, `aria-live` en el historial y soporte de `prefers-reduced-motion`.
 
-## License
+Documentación adicional: `DOCUMENTACION_IA.md`.
 
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+---
 
-## Credits
+## 6. Dificultades encontradas y cómo se resolvieron
 
-<table>
-    <tr>
-        <td align="center">
-            <a href="https://github.com/wilmerm">
-                <img src="https://github.com/wilmerm.png" width="100px;" alt="Wilmer Martinez"/><br />
-                <sub><b>Wilmer Martinez</b></sub>
-            </a>
-            <br/>Author & Maintainer
-        </td>
-    </tr>
-</table>
+| Dificultad | Solución |
+| --- | --- |
+| **CORS / HTTP 403** al llamar a Ollama directamente desde el navegador. | Se configuró un proxy *same-origin* en Vite: el navegador llama a `/api/chat` en el puerto 8080 y Vite redirige a `http://127.0.0.1:11434/api/chat`, eliminando las cabeceras `Origin` y `Referer`. |
+| **Modelo no encontrado (404)** al iniciar con otro nombre de modelo. | Verificación con `ollama list` y mensaje de error específico que indica el modelo configurado. |
+| **Respuestas lentas** y apariencia de interfaz congelada. | Indicador “escribiendo”, input/botón deshabilitados y bloque `finally` que libera el estado siempre. |
+| **Pérdida de contexto** entre mensajes. | Se envía el historial completo en el array `messages` en cada petición. |
+| **El modelo podía responder con otra identidad** si se le preguntaba qué IA era. | Se añadió un *system prompt* que fija la respuesta exacta a `ollama qwen2.5-coder:1.5b`. |
+| **URL fija con IP de red** (`172.25.4.240`) que no funcionaba al ejecutar en otra máquina. | Se hizo configurable con `VITE_OLLAMA_URL` en `.env` y se documentó el uso de `localhost`. |
+| **Backend FastAPI innecesario** en el flujo Vue. | Se conservó sin modificaciones y se delegó la comunicación con Ollama al proxy de Vite. |
+
+---
+
+## Licencia
+
+MIT — ver [LICENSE](LICENSE). Proyecto original: [wilmerm/ollama-webui](https://github.com/wilmerm/ollama-webui).
