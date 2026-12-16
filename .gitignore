@@ -1,0 +1,35 @@
+# Python
+*.pyc
+__pycache__/
+*.pyo
+*.pyd
+*.pdb
+*.egg
+*.egg-info/
+*.so
+.pyenv/
+.venv/
+venv/
+env/
+
+# FastAPI / entornos
+.env
+*.env.local
+*.env.*.local
+*.log
+
+# Node / Vite
+node_modules/
+dist/
+build/
+.vite/
+
+# Vue
+*.local
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
