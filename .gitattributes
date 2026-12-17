@@ -1,0 +1,19 @@
+* text=auto
+
+*.md text
+*.vue text
+*.js text
+*.css text
+*.html text
+*.json text
+*.yml text
+*.yaml text
+*.py text
+*.sh text eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
