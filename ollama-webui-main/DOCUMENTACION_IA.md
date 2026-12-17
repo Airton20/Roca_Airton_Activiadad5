@@ -16,7 +16,7 @@
   - Indicador **“escribiendo”** con tres puntos animados mientras espera la respuesta; el input y el botón quedan deshabilitados durante la petición.
   - Historial de la sesión enviado completo en cada petición (`messages`) para conservar contexto.
   - Prompt de sistema con identidad dinámica: al preguntar qué IA es, responde exactamente `ollama qwen2.5-coder:1.5b`.
-  - Botón **Tema** en la cabecera que recorre 5 paletas: **Claro**, **Oscuro**, **Menta**, **Lavanda** y **Melocotón**. Cambia todos los colores (fondo, tarjeta, burbujas, inputs, botones y estados de error) mediante variables CSS y guarda la preferencia en `localStorage`.
+  - Botón **Tema** en la cabecera que alterna entre 2 paletas: **Claro** y **Oscuro**. Cambia todos los colores (fondo, tarjeta, burbujas, inputs, botones y estados de error) mediante variables CSS y guarda la preferencia en `localStorage`.
   - Botón **Limpiar conversación** que reinicia el historial y el estado de error.
   - Manejo de errores con `try/catch/finally`:
     - Fallo de red / Ollama apagado: `No se pudo conectar con Ollama. Verifica que esté en ejecución (ollama serve).`
@@ -38,7 +38,7 @@
 | --- | --- |
 | Creado | `frontend/vue-app/src/components/ChatAsistente.vue` |
 | Modificado | `frontend/vue-app/src/App.vue` (ahora renderiza `ChatAsistente`) |
-| Modificado | `frontend/vue-app/src/assets/main.css` (tokens de diseño, temas claro/oscuro/menta/lavanda/melocotón, tipografía y fondo reutilizados del diseño original) |
+| Modificado | `frontend/vue-app/src/assets/main.css` (tokens de diseño, temas claro/oscuro, tipografía y fondo reutilizados del diseño original) |
 | Modificado | `frontend/vue-app/vite.config.js` (servidor en `0.0.0.0:8080`, proxy `/api/chat` → Ollama y se eliminó el arranque automático del backend FastAPI que ya no se usa) |
 | Modificado | `frontend/vue-app/.env` (`VITE_OLLAMA_URL`, `VITE_OLLAMA_MODEL`) |
 | Creado | `DOCUMENTACION_IA.md` |

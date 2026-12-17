@@ -168,7 +168,7 @@ function applyTheme(index) {
   }
 }
 
-/** Recorre los temas: Claro → Oscuro → Menta → Lavanda → Melocotón. */
+/** Alterna el tema: Claro ↔ Oscuro. */
 function cycleTheme() {
   applyTheme((currentThemeIndex.value + 1) % THEMES.length)
 }
